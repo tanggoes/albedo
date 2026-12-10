@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ALBEDO — Test sulla nostalgia</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cormorant Garamond (Editoriale Serif) & Plus Jakarta Sans (UI e Testo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    // Configurazione design tokens per l'estetica luminosa lunare di ALBEDO
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pearl: '#FAF8F4',
+            silverStone: '#F2EFEA',
+            warmSand: '#E5DEC9',
+            sandDeep: '#B5A689',
+            hairline: '#DFD8CC',
+            charcoal: '#262523',
+            slateMuted: '#6B6862'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Sfondo chiaro e arioso con luce lunare soffusa su perla e pietra chiara */
+    body {
+      background-color: #FAF8F4;
+      background-image:
+        radial-gradient(circle at 85% 8%, rgba(229, 222, 201, 0.55) 0%, transparent 45%),
+        radial-gradient(circle at 12% 28%, rgba(242, 239, 234, 0.9) 0%, transparent 52%),
+        radial-gradient(circle at 50% 96%, rgba(229, 222, 201, 0.35) 0%, transparent 50%),
+        linear-gradient(180deg, #FAF8F4 0%, #F5F2EC 60%, #EFECE5 100%);
+      background-attachment: fixed;
+      color: #262523;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Animazione morbida di entrata per le viste */
+    .view-enter {
+      animation: viewEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes viewEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Pulsanti di selezione del genere */
+    .gender-option {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .gender-option.active {
+      background-color: #262523;
+      color: #FAF8F4;
+      border-color: #262523;
+      box-shadow: 0 8px 20px rgba(38, 37, 35, 0.14);
+    }
+
+    /* Blocchi / schede delle 10 affermazioni */
+    .statement-card {
+      background-color: #F2EFEA;
+      border: 1px solid #DFD8CC;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 4px 18px rgba(38, 37, 35, 0.03);
+    }
+
+    .statement-card.answered {
+      background-color: #FAF8F4;
+      border-color: #B5A689;
+      box-shadow: 0 10px 26px rgba(38, 37, 35, 0.06);
+    }
+
+    .statement-card.missing-alert {
+      border-color: #262523;
+      box-shadow: 0 0 0 2px rgba(38, 37, 35, 0.14), 0 10px 26px rgba(38, 37, 35, 0.08);
+    }
+
+    /* Cerchi graduali a 5 punti allineati orizzontalmente */
+    .likert-btn {
+      flex-shrink: 0;
+      background-color: #FAF8F4;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .likert-btn:hover {
+      transform: scale(1.08);
+      border-color: #262523;
+      background-color: #E5DEC9;
+    }
+
+    .likert-btn.selected[data-value="1"] {
+      background-color: #8C867B;
+      border-color: #6B6862;
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px rgba(107, 104, 98, 0.25);
+    }
+
+    .likert-btn.selected[data-value="2"] {
+      background-color: #B5A992;
+      border-color: #8C867B;
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px rgba(140, 134, 123, 0.25);
+    }
+
+    .likert-btn.selected[data-value="3"] {
+      background-color: #D6CBB4;
+      border-color: #9C8E74;
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px rgba(156, 142, 116, 0.25);
+    }
+
+    .likert-btn.selected[data-value="4"] {
+      background-color: #4A4844;
+      border-color: #262523;
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px rgba(38, 37, 35, 0.24);
+    }
+
+    .likert-btn.selected[data-value="5"] {
+      background-color: #262523;
+      border-color: #262523;
+      transform: scale(1.1);
+      box-shadow: 0 5px 15px rgba(38, 37, 35, 0.3);
+    }
+
+    .likert-btn.selected::after {
+      content: '';
+      display: block;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: #FAF8F4;
+    }
+
+    .result-tab.active {
+      background-color: #262523;
+      color: #FAF8F4;
+      border-color: #262523;
+    }
+
+    /* Post-it e bacheca collettiva */
+    .postit-paper-ivory {
+      background-color: #FAF8F4;
+      border-color: #DFD8CC;
+    }
+
+    .postit-paper-sand {
+      background-color: #EFE8D8;
+      border-color: #D5C9B1;
+    }
+
+    .postit-paper-mist {
+      background-color: #EAE9E4;
+      border-color: #CFCBC1;
+    }
+
+    .postit-note {
+      box-shadow: 0 8px 22px rgba(38, 37, 35, 0.06);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .postit-note:hover {
+      box-shadow: 0 12px 28px rgba(38, 37, 35, 0.1);
+    }
+
+    .placed-sticker {
+      position: absolute;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      transition: transform 0.15s ease;
+    }
+
+    .placed-sticker:active {
+      cursor: grabbing;
+      transform: scale(1.08);
+    }
+
+    .paper-swatch.active {
+      ring: 2px;
+      border-color: #262523;
+      box-shadow: 0 0 0 2px #262523;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-warmSand selection:text-charcoal">
+
+  <!-- =========================================================
+       BARRA SUPERIORE MINIMALE
+       ========================================================= -->
+  <header class="sticky top-0 z-40 bg-pearl/90 backdrop-blur-md border-b border-hairline">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <button
+        type="button"
+        id="home-logo-btn"
+        class="text-left focus:outline-none group py-1"
+        aria-label="Torna all'inizio di ALBEDO"
+      >
+        <span class="font-serif text-xl sm:text-2xl font-semibold tracking-[0.26em] uppercase text-charcoal group-hover:text-slateMuted transition-colors block leading-none">
+          ALBEDO
+        </span>
+      </button>
+
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <span
+          id="header-counter"
+          class="hidden text-[11px] font-medium tracking-wider uppercase text-slateMuted bg-silverStone border border-hairline px-3 py-1.5 rounded-full"
+        >
+          0 / 10
+        </span>
+
+        <button
+          type="button"
+          id="open-menu-btn"
+          aria-haspopup="dialog"
+          aria-controls="archetypes-drawer"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-hairline bg-silverStone hover:bg-warmSand/70 hover:border-charcoal text-charcoal text-xs font-medium tracking-[0.14em] uppercase transition-all"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="7" x2="21" y2="7"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="17" x2="15" y2="17"></line>
+          </svg>
+          <span>Archetipi</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra di avanzamento sottile durante il test -->
+    <div id="progress-track" class="hidden w-full h-[2px] bg-hairline overflow-hidden">
+      <div
+        id="progress-fill"
+        class="h-full bg-charcoal transition-all duration-300 ease-out"
+        style="width: 0%;"
+      ></div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       CONTENUTO PRINCIPALE
+       ========================================================= -->
+  <main class="flex-grow max-w-3xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- SCHERMATA INIZIALE -->
+    <section id="intro-section" class="view-enter">
+      <div class="bg-silverStone border border-hairline rounded-3xl px-6 py-10 sm:px-12 sm:py-14 text-center shadow-[0_14px_38px_rgba(38,37,35,0.04)]">
+        <!-- Nessun logo sopra il titolo ALBEDO -->
+        <h1 class="font-serif text-5xl sm:text-6xl font-semibold tracking-[0.3em] uppercase text-charcoal pl-[0.3em] leading-none">
+          ALBEDO
+        </h1>
+
+        <p class="text-xs sm:text-sm font-medium tracking-[0.22em] uppercase text-slateMuted mt-3.5">
+          Test sulla nostalgia
+        </p>
+
+        <div class="w-14 h-[1px] bg-sandDeep/70 mx-auto my-7"></div>
+
+        <p class="text-sm sm:text-base text-charcoal/90 font-normal leading-relaxed max-w-xl mx-auto mb-8">
+          Dieci affermazioni sulla quotidianità. Rispondi indicando quanto ti riconosci in ciascuna frase, per scoprire che tipo di nostalgia sei.
+        </p>
+
+        <!-- Selezione del genere -->
+        <div id="gender-selector-box" class="max-w-lg mx-auto bg-pearl border border-hairline rounded-2xl p-5 sm:p-6 mb-8 transition-all">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-charcoal mb-3.5">
+            Seleziona il genere
+          </p>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5" role="radiogroup" aria-label="Seleziona il genere">
+            <button
+              type="button"
+              role="radio"
+              aria-checked="false"
+              data-gender="F"
+              class="gender-option px-4 sm:px-5 py-2.5 rounded-full border border-hairline bg-silverStone text-charcoal text-xs sm:text-sm font-medium hover:border-charcoal"
+            >
+              Donna
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked="false"
+              data-gender="M"
+              class="gender-option px-4 sm:px-5 py-2.5 rounded-full border border-hairline bg-silverStone text-charcoal text-xs sm:text-sm font-medium hover:border-charcoal"
+            >
+              Uomo
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked="false"
+              data-gender="N"
+              class="gender-option px-4 sm:px-5 py-2.5 rounded-full border border-hairline bg-silverStone text-charcoal text-xs sm:text-sm font-medium hover:border-charcoal"
+            >
+              Altro / Non specificato
+            </button>
+          </div>
+
+          <p id="gender-error-msg" class="hidden mt-3 text-xs font-medium text-charcoal">
+            Seleziona un'opzione per adattare il profilo finale prima di iniziare.
+          </p>
+        </div>
+
+        <!-- Bottone avvio test -->
+        <div>
+          <button
+            type="button"
+            id="start-test-btn"
+            class="w-full sm:w-auto min-w-[250px] px-9 py-4 rounded-full bg-charcoal text-pearl text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] hover:bg-charcoal/90 transition-all shadow-[0_10px_24px_rgba(38,37,35,0.14)]"
+          >
+            Inizia il test
+          </button>
+        </div>
+
+        <!-- Nota d'uso per la tesi -->
+        <p class="mt-8 pt-6 border-t border-hairline text-xs text-slateMuted leading-relaxed max-w-md mx-auto">
+          Questo test è realizzato ad uso specifico per il progetto di tesi di laurea di Li Shan Elisa Tang.
+        </p>
+      </div>
+    </section>
+
+    <!-- SCHERMATA TEST (10 BLOCCHI) -->
+    <section id="quiz-section" class="hidden view-enter">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-5 mb-7 border-b border-hairline">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slateMuted mb-1">
+            Dieci affermazioni
+          </p>
+          <h2 class="font-serif text-3xl sm:text-4xl text-charcoal font-normal leading-tight">
+            Quanto ti riconosci in ciascuna frase?
+          </h2>
+        </div>
+        <span id="quiz-progress-text" class="text-xs font-medium uppercase tracking-wider text-slateMuted shrink-0">
+          0 / 10 completate
+        </span>
+      </div>
+
+      <!-- Avviso risposte mancanti -->
+      <div id="missing-banner" class="hidden mb-6 p-4 rounded-2xl bg-warmSand/65 border border-charcoal/30 flex items-center justify-between gap-3">
+        <p id="missing-banner-text" class="text-xs sm:text-sm font-medium text-charcoal">
+          Completa tutte le affermazioni per visualizzare il risultato.
+        </p>
+        <button
+          type="button"
+          id="go-to-missing-btn"
+          class="text-xs font-semibold uppercase tracking-wider underline text-charcoal shrink-0 py-1 px-2"
+        >
+          Vai alla frase
+        </button>
+      </div>
+
+      <form id="quiz-form" novalidate>
+        <div id="statements-list" class="space-y-5 sm:space-y-6">
+          <!-- Popolato via JavaScript -->
+        </div>
+
+        <div class="mt-9 bg-silverStone border border-hairline rounded-3xl p-6 sm:p-8 text-center">
+          <p id="submit-hint" class="text-xs font-medium uppercase tracking-wider text-slateMuted mb-4">
+            0 di 10 affermazioni completate
+          </p>
+          <button
+            type="submit"
+            id="submit-test-btn"
+            class="w-full sm:w-auto min-w-[270px] px-9 py-4 rounded-full bg-charcoal text-pearl text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] opacity-45 cursor-not-allowed transition-all"
+          >
+            Scopri il risultato
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- SCHERMATA RISULTATI -->
+    <section id="result-section" class="hidden view-enter">
+      <!-- Scheda profilo personale -->
+      <article class="bg-silverStone border border-hairline rounded-3xl p-6 sm:p-10 shadow-[0_14px_40px_rgba(38,37,35,0.05)]">
+        <div class="flex items-center justify-between gap-2 pb-4 mb-7 border-b border-hairline">
+          <span class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slateMuted">
+            Il tuo profilo
+          </span>
+          <span id="result-range-pill" class="text-[11px] font-semibold uppercase tracking-wider text-charcoal bg-pearl border border-hairline px-3 py-1 rounded-full">
+            51% – 75%
+          </span>
+        </div>
+
+        <div class="text-center">
+          <div id="result-moon-svg" class="flex justify-center mb-5" aria-hidden="true"></div>
+
+          <p class="text-[11px] font-semibold uppercase tracking-[0.22em] text-slateMuted mb-1">
+            Punteggio di risonanza
+          </p>
+          <div id="result-percent" class="text-5xl sm:text-6xl font-semibold tracking-tight text-charcoal mb-4">
+            0%
+          </div>
+
+          <h2 id="result-archetype-name" class="font-serif text-5xl sm:text-6xl font-semibold tracking-[0.14em] uppercase text-charcoal leading-none mb-2">
+            ALBEDO
+          </h2>
+          <p id="result-archetype-subtitle" class="font-serif italic text-2xl sm:text-3xl text-slateMuted">
+            Il custode
+          </p>
+        </div>
+
+        <div class="w-16 h-[1px] bg-sandDeep mx-auto my-7"></div>
+
+        <p id="result-archetype-desc" class="text-sm sm:text-base text-charcoal/90 font-normal leading-relaxed max-w-xl mx-auto text-center mb-8">
+          <!-- Descrizione declinata in base al genere -->
+        </p>
+
+        <!-- Barra visiva dello spettro lunare -->
+        <div class="bg-pearl border border-hairline rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-slateMuted mb-2.5">
+            <span>Spettro lunare</span>
+            <span id="spectrum-score-readout" class="text-charcoal font-semibold">0%</span>
+          </div>
+
+          <div class="relative h-2.5 bg-silverStone border border-hairline rounded-full my-3">
+            <!-- Divisori delle 4 fasce -->
+            <div class="absolute top-0 bottom-0 left-1/4 w-[1px] bg-hairline"></div>
+            <div class="absolute top-0 bottom-0 left-2/4 w-[1px] bg-hairline"></div>
+            <div class="absolute top-0 bottom-0 left-3/4 w-[1px] bg-hairline"></div>
+
+            <div
+              id="spectrum-bar-fill"
+              class="h-full rounded-full bg-charcoal/80 transition-all duration-700"
+              style="width: 0%;"
+            ></div>
+
+            <div
+              id="spectrum-pointer"
+              class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-charcoal border-2 border-pearl shadow transition-all duration-700"
+              style="left: 0%;"
+            ></div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1 text-center pt-1">
+            <span data-spectrum="ZENIT" class="spectrum-step text-[10px] font-semibold tracking-wider uppercase text-slateMuted">ZENIT</span>
+            <span data-spectrum="FALCE" class="spectrum-step text-[10px] font-semibold tracking-wider uppercase text-slateMuted">FALCE</span>
+            <span data-spectrum="ALBEDO" class="spectrum-step text-[10px] font-semibold tracking-wider uppercase text-slateMuted">ALBEDO</span>
+            <span data-spectrum="ECLISSI" class="spectrum-step text-[10px] font-semibold tracking-wider uppercase text-slateMuted">ECLISSI</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Distribuzione dei risultati degli altri partecipanti -->
+      <section aria-labelledby="others-heading" class="mt-7 bg-silverStone border border-hairline rounded-3xl p-6 sm:p-8 shadow-[0_10px_30px_rgba(38,37,35,0.04)]">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 mb-6 border-b border-hairline">
+          <div>
+            <h3 id="others-heading" class="font-serif text-2xl sm:text-3xl text-charcoal font-normal">
+              Risultati degli altri partecipanti
+            </h3>
+            <p class="text-xs sm:text-sm text-slateMuted mt-0.5">
+              Distribuzione percentuale tra chi ha completato il test
+            </p>
+          </div>
+          <span id="participants-count-badge" class="text-[11px] font-semibold uppercase tracking-wider text-charcoal bg-pearl border border-hairline px-3 py-1.5 rounded-full self-start sm:self-auto">
+            160 risposte
+          </span>
+        </div>
+
+        <div id="others-distribution" class="space-y-3.5 mb-7">
+          <!-- Barre percentuali generate via JS -->
+        </div>
+
+        <!-- Schede interattive per esplorare tutti e 4 i profili -->
+        <div class="pt-5 border-t border-hairline">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slateMuted mb-3">
+            Esplora i profili
+          </p>
+
+          <div id="result-profile-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+            <!-- Pulsanti scheda generati via JS -->
+          </div>
+
+          <div class="bg-pearl border border-hairline rounded-2xl p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="tab-profile-name" class="font-serif text-xl sm:text-2xl font-semibold tracking-[0.12em] uppercase text-charcoal">
+                  ZENIT
+                </span>
+                <span class="text-slateMuted">·</span>
+                <span id="tab-profile-subtitle" class="font-serif italic text-lg text-slateMuted">
+                  Lo spirito libero
+                </span>
+              </div>
+              <span id="tab-profile-range" class="text-[11px] font-medium uppercase tracking-wider text-slateMuted">
+                0% – 25%
+              </span>
+            </div>
+            <p id="tab-profile-desc" class="text-xs sm:text-sm text-charcoal/90 leading-relaxed">
+              <!-- Testo del profilo selezionato -->
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SEZIONE POST-IT & STICKER (BACHECA COLLETTIVA)
+           ========================================================= -->
+      <section aria-labelledby="postit-wall-heading" class="mt-7 bg-silverStone border border-hairline rounded-3xl p-6 sm:p-8 shadow-[0_10px_30px_rgba(38,37,35,0.04)]">
+        <div class="pb-4 mb-6 border-b border-hairline">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slateMuted mb-1">
+            Archivio condiviso
+          </p>
+          <h3 id="postit-wall-heading" class="font-serif text-2xl sm:text-3xl text-charcoal font-normal">
+            Lascia una traccia nella bacheca
+          </h3>
+          <p class="text-xs sm:text-sm text-slateMuted mt-1">
+            Scrivi un pensiero, un ricordo o un consiglio per chi leggerà dopo di te, decoralo con gli sticker e sblocca le note degli altri partecipanti.
+          </p>
+        </div>
+
+        <!-- Editor del Post-it -->
+        <div class="bg-pearl border border-hairline rounded-2xl p-5 sm:p-6 mb-7">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+            <!-- Anteprima interattiva del Post-it -->
+            <div class="md:col-span-6">
+              <div class="flex items-center justify-between text-[11px] font-medium uppercase tracking-wider text-slateMuted mb-2">
+                <span>Il tuo biglietto</span>
+                <span id="postit-char-count">0 / 160</span>
+              </div>
+
+              <div
+                id="postit-canvas"
+                class="postit-note postit-paper-ivory relative min-h-[210px] rounded-2xl border p-5 flex flex-col justify-between overflow-hidden"
+              >
+                <!-- Striscia di nastro adesivo editoriale in alto -->
+                <div class="w-16 h-3 bg-warmSand/75 border border-sandDeep/40 rounded-xs mx-auto -mt-2 mb-2 opacity-80"></div>
+
+                <textarea
+                  id="postit-textarea"
+                  maxlength="160"
+                  rows="4"
+                  placeholder="Scrivi qui una frase o un consiglio per gli altri..."
+                  class="relative z-10 w-full bg-transparent resize-none border-0 focus:outline-none font-serif text-xl sm:text-2xl text-charcoal placeholder:text-slateMuted/60 leading-snug text-center my-auto"
+                ></textarea>
+
+                <div class="relative z-10 flex items-center justify-between pt-3 border-t border-hairline/70 text-[10px] font-semibold uppercase tracking-[0.16em] text-slateMuted">
+                  <span id="postit-author-archetype">ALBEDO</span>
+                  <span>Nota personale</span>
+                </div>
+
+                <!-- Livello sticker posizionati -->
+                <div id="postit-stickers-layer" class="inset-0 absolute pointer-events-none"></div>
+              </div>
+
+              <p id="sticker-drag-hint" class="hidden text-[11px] text-slateMuted mt-2 text-center">
+                Trascina gli sticker sul biglietto per spostarli o toccali due volte per rimuoverli.
+              </p>
+            </div>
+
+            <!-- Controlli: colore carta, sticker e invio -->
+            <div class="md:col-span-6 space-y-5">
+              <!-- Scelta tonalità carta -->
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-charcoal mb-2.5">
+                  Tonalità carta
+                </p>
+                <div class="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    data-paper="postit-paper-ivory"
+                    class="paper-swatch active px-3.5 py-2 rounded-full border border-hairline bg-[#FAF8F4] text-[11px] font-medium text-charcoal"
+                  >
+                    Carta avorio
+                  </button>
+                  <button
+                    type="button"
+                    data-paper="postit-paper-sand"
+                    class="paper-swatch px-3.5 py-2 rounded-full border border-hairline bg-[#EFE8D8] text-[11px] font-medium text-charcoal"
+                  >
+                    Sabbia calda
+                  </button>
+                  <button
+                    type="button"
+                    data-paper="postit-paper-mist"
+                    class="paper-swatch px-3.5 py-2 rounded-full border border-hairline bg-[#EAE9E4] text-[11px] font-medium text-charcoal"
+                  >
+                    Grigio nebbia
+                  </button>
+                </div>
+              </div>
+
+              <!-- Palette Sticker a tema -->
+              <div>
+                <div class="flex items-center justify-between mb-2.5">
+                  <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-charcoal">
+                    Sticker a tema (max 4)
+                  </p>
+                  <button
+                    type="button"
+                    id="clear-stickers-btn"
+                    class="text-[11px] text-slateMuted underline hover:text-charcoal"
+                  >
+                    Pulisci
+                  </button>
+                </div>
+
+                <div id="sticker-palette" class="grid grid-cols-4 sm:grid-cols-7 md:grid-cols-4 gap-2">
+                  <!-- Popolato via JS -->
+                </div>
+              </div>
+
+              <p id="postit-error-msg" class="hidden text-xs font-medium text-charcoal">
+                Scrivi una breve frase prima di appendere il tuo post-it.
+              </p>
+
+              <button
+                type="button"
+                id="publish-postit-btn"
+                class="w-full px-6 py-3.5 rounded-full bg-charcoal text-pearl text-xs font-semibold uppercase tracking-[0.18em] hover:bg-charcoal/90 transition-all"
+              >
+                Appendi il tuo post-it
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bacheca dei Post-it degli altri partecipanti -->
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <h4 class="text-xs font-semibold uppercase tracking-[0.18em] text-charcoal">
+              Bacheca dei partecipanti
+            </h4>
+            <span id="board-status-badge" class="text-[11px] font-medium text-slateMuted">
+              Bloccata · Scrivi la tua nota per leggere
+            </span>
+          </div>
+
+          <div class="relative">
+            <!-- Overlay di blocco prima dell'invio -->
+            <div
+              id="board-lock-overlay"
+              class="absolute inset-0 z-20 rounded-2xl bg-pearl/75 backdrop-blur-sm border border-hairline flex flex-col items-center justify-center p-6 text-center"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#262523" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="mb-2.5">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+              <p class="font-serif text-xl sm:text-2xl text-charcoal mb-1">
+                Lascia la tua nota per sbloccare la bacheca
+              </p>
+              <p class="text-xs text-slateMuted max-w-sm">
+                Appena appenderai il tuo post-it qui sopra, potrai leggere tutti i pensieri lasciati dagli altri.
+              </p>
+            </div>
+
+            <!-- Griglia Post-it -->
+            <div id="postit-board-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 select-none">
+              <!-- Popolato via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Azione ripeti test -->
+      <div class="mt-8 text-center">
+        <button
+          type="button"
+          id="retake-test-btn"
+          class="w-full sm:w-auto min-w-[230px] px-8 py-4 rounded-full bg-charcoal text-pearl text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] hover:bg-charcoal/90 transition-all"
+        >
+          Ripeti il test
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       FOOTER CON RIFERIMENTO ALLA TESI
+       ========================================================= -->
+  <footer class="border-t border-hairline bg-silverStone/70 mt-12">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-6 text-center">
+      <p class="text-xs text-slateMuted leading-relaxed">
+        ALBEDO — Test sulla nostalgia · Progetto ad uso specifico per la tesi di laurea di Li Shan Elisa Tang.
+      </p>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       DRAWER / MODALE "ARCHETIPI" (SOLO TITOLO E 4 PROFILI)
+       ========================================================= -->
+  <div
+    id="archetypes-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawer-heading"
+    class="hidden fixed inset-0 z-50 bg-charcoal/35 backdrop-blur-xs overflow-y-auto"
+  >
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+      <div class="bg-pearl border border-hairline rounded-3xl p-6 sm:p-9 shadow-2xl">
+        <div class="flex items-center justify-between gap-4 pb-5 mb-7 border-b border-hairline">
+          <h2 id="drawer-heading" class="font-serif text-3xl sm:text-4xl text-charcoal font-normal">
+            Archetipi
+          </h2>
+
+          <button
+            type="button"
+            id="close-menu-btn"
+            aria-label="Chiudi Archetipi"
+            class="p-2.5 rounded-full border border-hairline bg-silverStone hover:border-charcoal text-charcoal transition-colors"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <div id="drawer-profiles-list" class="space-y-5">
+          <!-- Popolato via JS: solo i 4 profili con fase lunare SVG e descrizione -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       LOGICA DELL'APPLICAZIONE (CON FIRESTORE CONDIVISO)
+       ========================================================= -->
+  <script>
+    /**
+     * Le 10 affermazioni del test (ordine e testo esatti).
+     */
+    const STATEMENTS = [
+      "Guardo spesso vecchie foto o video per rivivere un periodo passato.",
+      "Un brano musicale mi riporta immediatamente a un momento o a una persona precisa.",
+      "Penso frequentemente a come erano le cose qualche anno fa.",
+      "Conservo oggetti, biglietti o messaggi anche se non hanno più un'utilità pratica.",
+      "A volte ho l'impressione che i momenti migliori appartengano già al passato.",
+      "Un odore, un sapore o un luogo improvviso mi riaccendono ricordi molto nitidi.",
+      "Tendo a idealizzare i periodi passati, dimenticando le difficoltà che c'erano allora.",
+      "Mi emoziono facilmente ripensando all'infanzia o all'adolescenza.",
+      "Parlo volentieri con gli altri di ricordi condivisi e di \"come eravamo\".",
+      "Faccio fatica a buttare via cose che hanno un valore affettivo, anche durante un riordino."
+    ];
+
+    /**
+     * I quattro profili/archetipi lunari in ordine di punteggio crescente:
+     * ZENIT (0-25%), FALCE (26-50%), ALBEDO (51-75%), ECLISSI (76-100%).
+     */
+    const ARCHETYPES = [
+      {
+        name: "ZENIT",
+        subtitle: "Lo spirito libero",
+        min: 0,
+        max: 25,
+        rangeText: "0% – 25%",
+        desc: {
+          F: "Vivi ancorata al presente e proiettata in avanti. I ricordi per te sono archivi leggeri: sai riconoscere ciò che è stato senza lasciare che trattenga i tuoi passi.",
+          M: "Vivi ancorato al presente e proiettato in avanti. I ricordi per te sono archivi leggeri: sai riconoscere ciò che è stato senza lasciare che trattenga i tuoi passi.",
+          N: "Vivi nel presente e con lo sguardo rivolto in avanti. I ricordi per te sono archivi leggeri: sai riconoscere ciò che è stato senza lasciare che trattenga i tuoi passi."
+        },
+        moonSvg: `
+          <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="32" cy="32" r="24" stroke="#262523" stroke-width="1.5" stroke-dasharray="3 3" />
+            <circle cx="32" cy="32" r="16" stroke="#262523" stroke-width="1.5" fill="#FAF8F4" />
+          </svg>
+        `
+      },
+      {
+        name: "FALCE",
+        subtitle: "Il viaggiatore",
+        min: 26,
+        max: 50,
+        rangeText: "26% – 50%",
+        desc: {
+          F: "La nostalgia ti sfiora a tratti, come un riflesso improvviso suscitato da un suono, un luogo o un dettaglio. Sai accoglierla con equilibrio, trasformandola in spunto per il tuo cammino.",
+          M: "La nostalgia ti sfiora a tratti, come un riflesso improvviso suscitato da un suono, un luogo o un dettaglio. Sai accoglierla con equilibrio, trasformandola in spunto per il tuo cammino.",
+          N: "La nostalgia ti sfiora a tratti, come un riflesso improvviso suscitato da un suono, un luogo o un dettaglio. Sai accoglierla con equilibrio, trasformandola in spunto per il tuo cammino."
+        },
+        moonSvg: `
+          <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="32" cy="32" r="24" stroke="#DFD8CC" stroke-width="1.5" />
+            <path d="M35 9.5C23.5 11.2 15 20.6 15 32C15 43.4 23.5 52.8 35 54.5C27.5 49.8 22.8 41.5 22.8 32C22.8 22.5 27.5 14.2 35 9.5Z" fill="#262523" />
+          </svg>
+        `
+      },
+      {
+        name: "ALBEDO",
+        subtitle: "Il custode",
+        min: 51,
+        max: 75,
+        rangeText: "51% – 75%",
+        desc: {
+          F: "Custodisci la memoria con cura e sensibilità. Per te il passato non è un peso, ma una luce riflessa che illumina ciò che sei oggi e dà profondità ai legami e alle esperienze quotidiane.",
+          M: "Custodisci la memoria con cura e sensibilità. Per te il passato non è un peso, ma una luce riflessa che illumina ciò che sei oggi e dà profondità ai legami e alle esperienze quotidiane.",
+          N: "Custodisci la memoria con cura e sensibilità. Per te il passato non è un peso, ma una luce riflessa che illumina ciò che sei oggi e dà profondità ai legami e alle esperienze quotidiane."
+        },
+        moonSvg: `
+          <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="32" cy="32" r="24" stroke="#262523" stroke-width="1.5" fill="#FAF8F4" />
+            <path d="M32 8C45.2548 8 56 18.7452 56 32C56 45.2548 45.2548 56 32 56C38.5 49.5 41.5 41 41.5 32C41.5 23 38.5 14.5 32 8Z" fill="#262523" />
+          </svg>
+        `
+      },
+      {
+        name: "ECLISSI",
+        subtitle: "Il malinconico",
+        min: 76,
+        max: 100,
+        rangeText: "76% – 100%",
+        desc: {
+          F: "Senti il richiamo del passato con grande intensità. I luoghi, gli oggetti e i ricordi mantengono per te una risonanza profonda e costante, rendendo il tempo vissuto una presenza viva nel tuo presente.",
+          M: "Senti il richiamo del passato con grande intensità. I luoghi, gli oggetti e i ricordi mantengono per te una risonanza profonda e costante, rendendo il tempo vissuto una presenza viva nel tuo presente.",
+          N: "Senti il richiamo del passato con grande intensità. I luoghi, gli oggetti e i ricordi mantengono per te una risonanza profonda e costante, rendendo il tempo vissuto una presenza viva nel tuo presente."
+        },
+        moonSvg: `
+          <svg width="56" height="56" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="32" cy="32" r="24" fill="#262523" />
+            <circle cx="32" cy="32" r="26.5" stroke="#B5A689" stroke-width="1" />
+          </svg>
+        `
+      }
+    ];
+
+    // Conteggi iniziali per la sezione dei risultati degli altri partecipanti
+    const BASE_PARTICIPANTS = {
+      ZENIT: 26,
+      FALCE: 42,
+      ALBEDO: 56,
+      ECLISSI: 36
+    };
+
+    /**
+     * Catalogo sticker SVG a tema lunare ed editoriale per decorare i post-it.
+     */
+    const LUNAR_STICKERS = [
+      {
+        id: "crescent",
+        label: "Falce",
+        svg: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M19 5C12.5 6.2 8 11.7 8 18.2C8 24.7 12.5 30.2 19 31.4C14.7 28.6 12 23.7 12 18.2C12 12.7 14.7 7.8 19 5Z" fill="#262523"/></svg>`
+      },
+      {
+        id: "fullmoon",
+        label: "Plenilunio",
+        svg: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="11" fill="#E5DEC9" stroke="#262523" stroke-width="1.4"/><circle cx="13" cy="13" r="2" fill="#B5A689" opacity="0.6"/><circle cx="19" cy="18" r="2.6" fill="#B5A689" opacity="0.5"/></svg>`
+      },
+      {
+        id: "star",
+        label: "Astro",
+        svg: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M16 4L18.6 13.4L28 16L18.6 18.6L16 28L13.4 18.6L4 16L13.4 13.4L16 4Z" fill="#262523"/></svg>`
+      },
+      {
+        id: "mirror",
+        label: "Riflesso",
+        svg: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none"><ellipse cx="16" cy="16" rx="8" ry="12" fill="#FAF8F4" stroke="#262523" stroke-width="1.4"/><line x1="12" y1="11" x2="18" y2="17" stroke="#B5A689" stroke-width="1.3" stroke-linecap="round"/></svg>`
+      },
+      {
+        id: "stamp",
+        label: "Timbro",
+        svg: `<svg width="28" height="28" viewBox="0 0 34 34" fill="none"><circle cx="17" cy="17" r="13" stroke="#262523" stroke-width="1.2" stroke-dasharray="2.5 2.5"/><text x="17" y="19" text-anchor="middle" font-size="6.5" font-family="serif" letter-spacing="1.2" fill="#262523">ALBEDO</text></svg>`
+      },
+      {
+        id: "flower",
+        label: "Erbario",
+        svg: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M16 27V11" stroke="#262523" stroke-width="1.3" stroke-linecap="round"/><circle cx="16" cy="10" r="3" fill="#E5DEC9" stroke="#262523" stroke-width="1.2"/><path d="M16 19C12 19 10 16 10 16C10 16 13 15 16 18" stroke="#262523" stroke-width="1.2" fill="none"/><path d="M16 16C20 16 22 13 22 13C22 13 19 12 16 15" stroke="#262523" stroke-width="1.2" fill="none"/></svg>`
+      },
+      {
+        id: "eclipse",
+        label: "Eclissi",
+        svg: `<svg width="26" height="26" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="10" fill="#262523"/><circle cx="16" cy="16" r="12.5" stroke="#B5A689" stroke-width="1.2"/></svg>`
+      }
+    ];
+
+    /**
+     * Post-it iniziali della community per popolare la bacheca sin dal primo avvio.
+     */
+    const DEFAULT_COMMUNITY_POSTITS = [
+      {
+        id: "seed-1",
+        archetype: "ALBEDO",
+        paperClass: "postit-paper-sand",
+        text: "Non aver paura di conservare i biglietti dei treni: un giorno ti ricorderanno chi eri quando sei partito.",
+        createdAt: 4,
+        stickers: [
+          { stickerId: "crescent", x: 78, y: 12 },
+          { stickerId: "star", x: 10, y: 72 }
+        ]
+      },
+      {
+        id: "seed-2",
+        archetype: "ZENIT",
+        paperClass: "postit-paper-ivory",
+        text: "Ogni tanto chiudi gli album delle foto e fai una passeggiata senza meta: i ricordi migliori nascono così.",
+        createdAt: 3,
+        stickers: [
+          { stickerId: "fullmoon", x: 80, y: 68 }
+        ]
+      },
+      {
+        id: "seed-3",
+        archetype: "ECLISSI",
+        paperClass: "postit-paper-mist",
+        text: "Se una canzone ti fa ancora battere il cuore dopo anni, vuol dire che quel momento ti appartiene davvero.",
+        createdAt: 2,
+        stickers: [
+          { stickerId: "eclipse", x: 10, y: 12 },
+          { stickerId: "flower", x: 78, y: 70 }
+        ]
+      },
+      {
+        id: "seed-4",
+        archetype: "FALCE",
+        paperClass: "postit-paper-ivory",
+        text: "Scrivi su carta quello che non vuoi dimenticare: la calligrafia trattiene la voce meglio di qualsiasi schermo.",
+        createdAt: 1,
+        stickers: [
+          { stickerId: "stamp", x: 75, y: 12 }
+        ]
+      }
+    ];
+
+    // Stato applicativo
+    let selectedGender = null; // "F" | "M" | "N"
+    let responses = new Array(STATEMENTS.length).fill(null);
+    let currentUserArchetype = "ALBEDO";
+    let selectedPaperClass = "postit-paper-ivory";
+    let draftStickers = []; // { uid, stickerId, x, y }
+    let isBoardUnlocked = false;
+    let livePostitsList = [...DEFAULT_COMMUNITY_POSTITS];
+    let liveCountsMap = { ...BASE_PARTICIPANTS };
+    const ownSessionNoteIds = new Set();
+
+    // Riferimenti DOM principali
+    const introSection = document.getElementById("intro-section");
+    const quizSection = document.getElementById("quiz-section");
+    const resultSection = document.getElementById("result-section");
+
+    const homeLogoBtn = document.getElementById("home-logo-btn");
+    const headerCounter = document.getElementById("header-counter");
+    const progressTrack = document.getElementById("progress-track");
+    const progressFill = document.getElementById("progress-fill");
+
+    const genderButtons = document.querySelectorAll(".gender-option");
+    const genderSelectorBox = document.getElementById("gender-selector-box");
+    const genderErrorMsg = document.getElementById("gender-error-msg");
+    const startTestBtn = document.getElementById("start-test-btn");
+
+    const statementsList = document.getElementById("statements-list");
+    const quizForm = document.getElementById("quiz-form");
+    const quizProgressText = document.getElementById("quiz-progress-text");
+    const submitHint = document.getElementById("submit-hint");
+    const submitTestBtn = document.getElementById("submit-test-btn");
+    const missingBanner = document.getElementById("missing-banner");
+    const missingBannerText = document.getElementById("missing-banner-text");
+    const goToMissingBtn = document.getElementById("go-to-missing-btn");
+    const retakeTestBtn = document.getElementById("retake-test-btn");
+
+    // Riferimenti Post-it & Bacheca
+    const postitCanvas = document.getElementById("postit-canvas");
+    const postitTextarea = document.getElementById("postit-textarea");
+    const postitCharCount = document.getElementById("postit-char-count");
+    const postitStickersLayer = document.getElementById("postit-stickers-layer");
+    const stickerDragHint = document.getElementById("sticker-drag-hint");
+    const stickerPalette = document.getElementById("sticker-palette");
+    const clearStickersBtn = document.getElementById("clear-stickers-btn");
+    const publishPostitBtn = document.getElementById("publish-postit-btn");
+    const postitErrorMsg = document.getElementById("postit-error-msg");
+    const boardLockOverlay = document.getElementById("board-lock-overlay");
+    const boardStatusBadge = document.getElementById("board-status-badge");
+    const postitBoardGrid = document.getElementById("postit-board-grid");
+
+    // Riferimenti Drawer Archetipi
+    const archetypesDrawer = document.getElementById("archetypes-drawer");
+    const openMenuBtn = document.getElementById("open-menu-btn");
+    const closeMenuBtn = document.getElementById("close-menu-btn");
+    const drawerProfilesList = document.getElementById("drawer-profiles-list");
+
+    // Bridge per Firestore caricato in modo asincrono dal modulo sottostante
+    window.albedoCloud = {
+      savePostit: null,
+      incrementArchetype: null
+    };
+
+    window.onAlbedoCloudPostits = function (remoteNotes) {
+      const formatted = remoteNotes.map((n) => ({
+        ...n,
+        isUser: ownSessionNoteIds.has(n.id)
+      }));
+      formatted.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      livePostitsList = [...formatted, ...DEFAULT_COMMUNITY_POSTITS];
+      renderPostitBoard();
+    };
+
+    window.onAlbedoCloudStats = function (remoteCounts) {
+      liveCountsMap = {
+        ZENIT: BASE_PARTICIPANTS.ZENIT + (Number(remoteCounts.ZENIT) || 0),
+        FALCE: BASE_PARTICIPANTS.FALCE + (Number(remoteCounts.FALCE) || 0),
+        ALBEDO: BASE_PARTICIPANTS.ALBEDO + (Number(remoteCounts.ALBEDO) || 0),
+        ECLISSI: BASE_PARTICIPANTS.ECLISSI + (Number(remoteCounts.ECLISSI) || 0)
+      };
+      if (!resultSection.classList.contains("hidden")) {
+        renderOthersDistribution(liveCountsMap, currentUserArchetype, selectedGender || "N");
+      }
+    };
+
+    function getDescriptionForGender(archetype, genderCode) {
+      const key = genderCode && archetype.desc[genderCode] ? genderCode : "N";
+      return archetype.desc[key];
+    }
+
+    // Popola il drawer "Archetipi"
+    function populateArchetypesDrawer() {
+      drawerProfilesList.innerHTML = ARCHETYPES.map((arch) => `
+        <div class="bg-silverStone border border-hairline rounded-2xl p-5">
+          <div class="flex items-center justify-between gap-4 mb-3">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slateMuted block mb-1">
+                ${arch.rangeText}
+              </span>
+              <h3 class="font-serif text-2xl sm:text-3xl font-semibold tracking-[0.12em] uppercase text-charcoal leading-none">
+                ${arch.name}
+              </h3>
+              <p class="font-serif italic text-lg text-slateMuted mt-0.5">
+                ${arch.subtitle}
+              </p>
+            </div>
+            <div class="shrink-0 scale-90">
+              ${arch.moonSvg}
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm text-charcoal/90 leading-relaxed">
+            ${arch.desc.N}
+          </p>
+        </div>
+      `).join("");
+    }
+
+    openMenuBtn.addEventListener("click", () => {
+      populateArchetypesDrawer();
+      archetypesDrawer.classList.remove("hidden");
+    });
+
+    closeMenuBtn.addEventListener("click", () => {
+      archetypesDrawer.classList.add("hidden");
+    });
+
+    archetypesDrawer.addEventListener("click", (e) => {
+      if (e.target === archetypesDrawer) {
+        archetypesDrawer.classList.add("hidden");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !archetypesDrawer.classList.contains("hidden")) {
+        archetypesDrawer.classList.add("hidden");
+      }
+    });
+
+    // Gestione selezione del genere
+    genderButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedGender = btn.dataset.gender;
+        genderButtons.forEach((b) => {
+          const isSelected = b === btn;
+          b.classList.toggle("active", isSelected);
+          b.setAttribute("aria-checked", String(isSelected));
+        });
+        genderErrorMsg.classList.add("hidden");
+        genderSelectorBox.classList.remove("border-charcoal");
+      });
+    });
+
+    // Avvio del test
+    startTestBtn.addEventListener("click", () => {
+      if (!selectedGender) {
+        genderErrorMsg.classList.remove("hidden");
+        genderSelectorBox.classList.add("border-charcoal");
+        return;
+      }
+
+      introSection.classList.add("hidden");
+      resultSection.classList.add("hidden");
+      quizSection.classList.remove("hidden");
+      headerCounter.classList.remove("hidden");
+      progressTrack.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Torna alla schermata iniziale cliccando sul titolo ALBEDO in alto
+    homeLogoBtn.addEventListener("click", () => {
+      quizSection.classList.add("hidden");
+      resultSection.classList.add("hidden");
+      headerCounter.classList.add("hidden");
+      progressTrack.classList.add("hidden");
+      introSection.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    /**
+     * Genera i 10 blocchi di affermazioni con scala graduale a 5 punti.
+     */
+    function renderStatements() {
+      const circleSizes = [
+        "w-11 h-11 sm:w-12 sm:h-12",
+        "w-9 h-9 sm:w-10 sm:h-10",
+        "w-8 h-8 sm:w-9 sm:h-9",
+        "w-9 h-9 sm:w-10 sm:h-10",
+        "w-11 h-11 sm:w-12 sm:h-12"
+      ];
+
+      statementsList.innerHTML = STATEMENTS.map((text, idx) => {
+        const numberFormatted = String(idx + 1).padStart(2, "0");
+        const buttonsHtml = [1, 2, 3, 4, 5].map((val, i) => `
+          <button
+            type="button"
+            role="radio"
+            aria-checked="false"
+            aria-label="Affermazione ${idx + 1}, grado ${val} su 5"
+            data-index="${idx}"
+            data-value="${val}"
+            class="likert-btn ${circleSizes[i]} rounded-full border-[1.5px] border-charcoal/40 flex items-center justify-center focus:outline-none"
+          ></button>
+        `).join("");
+
+        return `
+          <article id="statement-card-${idx}" class="statement-card rounded-3xl p-5 sm:p-7">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-[11px] font-semibold uppercase tracking-[0.2em] text-slateMuted">
+                Affermazione ${numberFormatted} / 10
+              </span>
+              <span id="statement-status-${idx}" class="text-[11px] font-medium uppercase tracking-wider text-slateMuted">
+                Da completare
+              </span>
+            </div>
+
+            <p class="font-serif text-xl sm:text-2xl text-charcoal leading-snug mb-6">
+              ${text}
+            </p>
+
+            <div class="pt-4 border-t border-hairline/80">
+              <div class="flex items-center justify-between text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.14em] text-slateMuted mb-3">
+                <span>Per niente</span>
+                <span>Moltissimo</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 sm:gap-4 max-w-md mx-auto" role="radiogroup" aria-label="Quanto ti riconosci nell'affermazione ${idx + 1}">
+                ${buttonsHtml}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      // Collega gli eventi di selezione sui cerchi
+      document.querySelectorAll(".likert-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.index);
+          const val = Number(btn.dataset.value);
+          responses[idx] = val;
+
+          const card = document.getElementById(`statement-card-${idx}`);
+          card.classList.add("answered");
+          card.classList.remove("missing-alert");
+
+          const statusEl = document.getElementById(`statement-status-${idx}`);
+          statusEl.textContent = "Completata";
+          statusEl.classList.remove("text-slateMuted");
+          statusEl.classList.add("text-charcoal");
+
+          card.querySelectorAll(".likert-btn").forEach((peer) => {
+            const isSelected = Number(peer.dataset.value) === val;
+            peer.classList.toggle("selected", isSelected);
+            peer.setAttribute("aria-checked", String(isSelected));
+          });
+
+          missingBanner.classList.add("hidden");
+          updateCompletionUI();
+        });
+      });
+    }
+
+    function updateCompletionUI() {
+      const answeredCount = responses.filter((v) => v !== null).length;
+      const total = STATEMENTS.length;
+      const pct = Math.round((answeredCount / total) * 100);
+
+      headerCounter.textContent = `${answeredCount} / ${total}`;
+      quizProgressText.textContent = `${answeredCount} / ${total} completate`;
+      submitHint.textContent = `${answeredCount} di ${total} affermazioni completate`;
+      progressFill.style.width = `${pct}%`;
+
+      if (answeredCount === total) {
+        submitTestBtn.classList.remove("opacity-45", "cursor-not-allowed");
+        submitTestBtn.classList.add("shadow-[0_10px_24px_rgba(38,37,35,0.14)]");
+      } else {
+        submitTestBtn.classList.add("opacity-45", "cursor-not-allowed");
+        submitTestBtn.classList.remove("shadow-[0_10px_24px_rgba(38,37,35,0.14)]");
+      }
+    }
+
+    let firstMissingIdx = -1;
+
+    quizForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      firstMissingIdx = responses.findIndex((v) => v === null);
+
+      if (firstMissingIdx !== -1) {
+        const missingCount = responses.filter((v) => v === null).length;
+        missingBannerText.textContent = missingCount === 1
+          ? "Manca ancora 1 affermazione per calcolare il risultato."
+          : `Mancano ancora ${missingCount} affermazioni per calcolare il risultato.`;
+        missingBanner.classList.remove("hidden");
+
+        responses.forEach((val, idx) => {
+          if (val === null) {
+            document.getElementById(`statement-card-${idx}`).classList.add("missing-alert");
+          }
+        });
+
+        const targetCard = document.getElementById(`statement-card-${firstMissingIdx}`);
+        targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      showResult();
+    });
+
+    goToMissingBtn.addEventListener("click", () => {
+      const idx = responses.findIndex((v) => v === null);
+      if (idx !== -1) {
+        document.getElementById(`statement-card-${idx}`).scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+
+    function saveParticipantArchetype(archetypeName) {
+      if (liveCountsMap[archetypeName] !== undefined) {
+        liveCountsMap[archetypeName] += 1;
+      }
+      if (typeof window.albedoCloud.incrementArchetype === "function") {
+        window.albedoCloud.incrementArchetype(archetypeName);
+      }
+      return { ...liveCountsMap };
+    }
+
+    /**
+     * Renderizza la distribuzione percentuale e le schede interattive dei 4 archetipi.
+     */
+    function renderOthersDistribution(counts, userArchetypeName, genderCode) {
+      const total = Object.values(counts).reduce((acc, n) => acc + n, 0) || 1;
+      document.getElementById("participants-count-badge").textContent = `${total} risposte`;
+
+      const container = document.getElementById("others-distribution");
+      container.innerHTML = ARCHETYPES.map((arch) => {
+        const count = counts[arch.name] || 0;
+        const pct = Math.round((count / total) * 100);
+        const isCurrent = arch.name === userArchetypeName;
+
+        return `
+          <div class="bg-pearl border ${isCurrent ? "border-charcoal" : "border-hairline"} rounded-2xl p-3.5 sm:p-4">
+            <div class="flex items-center justify-between gap-2 text-xs mb-2">
+              <div class="flex items-center gap-2">
+                <span class="font-serif text-base sm:text-lg font-semibold tracking-[0.12em] uppercase text-charcoal">
+                  ${arch.name}
+                </span>
+                ${isCurrent ? `<span class="text-[10px] font-semibold uppercase tracking-wider bg-charcoal text-pearl px-2 py-0.5 rounded-full">Tu</span>` : ""}
+              </div>
+              <span class="font-semibold text-charcoal">${pct}%</span>
+            </div>
+            <div class="w-full h-2 bg-silverStone rounded-full overflow-hidden">
+              <div class="h-full ${isCurrent ? "bg-charcoal" : "bg-sandDeep"} rounded-full transition-all duration-700" style="width: ${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Schede esplorative per tutti i 4 profili
+      const tabsContainer = document.getElementById("result-profile-tabs");
+      tabsContainer.innerHTML = ARCHETYPES.map((arch) => `
+        <button
+          type="button"
+          data-tab-archetype="${arch.name}"
+          class="result-tab ${arch.name === userArchetypeName ? "active" : ""} px-3 py-2.5 rounded-xl border border-hairline bg-pearl text-charcoal text-xs font-semibold uppercase tracking-[0.12em] transition-all"
+        >
+          ${arch.name}
+        </button>
+      `).join("");
+
+      function selectProfileTab(name) {
+        const chosen = ARCHETYPES.find((a) => a.name === name) || ARCHETYPES[0];
+        document.getElementById("tab-profile-name").textContent = chosen.name;
+        document.getElementById("tab-profile-subtitle").textContent = chosen.subtitle;
+        document.getElementById("tab-profile-range").textContent = chosen.rangeText;
+        document.getElementById("tab-profile-desc").textContent = getDescriptionForGender(chosen, genderCode);
+
+        tabsContainer.querySelectorAll(".result-tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tabArchetype === chosen.name);
+        });
+      }
+
+      tabsContainer.querySelectorAll(".result-tab").forEach((btn) => {
+        btn.addEventListener("click", () => selectProfileTab(btn.dataset.tabArchetype));
+      });
+
+      selectProfileTab(userArchetypeName);
+    }
+
+    /**
+     * Calcola il punteggio (10–50 -> 0%–100%) e mostra il risultato finale.
+     */
+    function showResult() {
+      const rawScore = responses.reduce((sum, val) => sum + val, 0); // range 10..50
+      const percentage = Math.round(((rawScore - 10) / 40) * 100);   // range 0..100
+
+      const matchedArchetype =
+        ARCHETYPES.find((a) => percentage >= a.min && percentage <= a.max) ||
+        ARCHETYPES[ARCHETYPES.length - 1];
+
+      const genderKey = selectedGender || "N";
+      const personalizedDesc = getDescriptionForGender(matchedArchetype, genderKey);
+
+      document.getElementById("result-moon-svg").innerHTML = matchedArchetype.moonSvg;
+      document.getElementById("result-range-pill").textContent = matchedArchetype.rangeText;
+      document.getElementById("result-percent").textContent = `${percentage}%`;
+      document.getElementById("result-archetype-name").textContent = matchedArchetype.name;
+      document.getElementById("result-archetype-subtitle").textContent = matchedArchetype.subtitle;
+      document.getElementById("result-archetype-desc").textContent = personalizedDesc;
+
+      // Aggiornamento barra dello spettro lunare
+      const clampedPos = Math.max(3, Math.min(97, percentage));
+      document.getElementById("spectrum-score-readout").textContent = `${percentage}%`;
+      document.getElementById("spectrum-bar-fill").style.width = `${percentage}%`;
+      document.getElementById("spectrum-pointer").style.left = `${clampedPos}%`;
+
+      document.querySelectorAll(".spectrum-step").forEach((el) => {
+        const active = el.dataset.spectrum === matchedArchetype.name;
+        el.classList.toggle("text-charcoal", active);
+        el.classList.toggle("underline", active);
+        el.classList.toggle("text-slateMuted", !active);
+      });
+
+      currentUserArchetype = matchedArchetype.name;
+      renderOthersDistribution(liveCountsMap, matchedArchetype.name, genderKey);
+      saveParticipantArchetype(matchedArchetype.name);
+
+      // Inizializza la sezione Post-it & Bacheca per l'archetipo corrente
+      initPostitFeature(matchedArchetype.name);
+
+      headerCounter.textContent = matchedArchetype.name;
+      quizSection.classList.add("hidden");
+      resultSection.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getStickerSvgById(id) {
+      const found = LUNAR_STICKERS.find((s) => s.id === id);
+      return found ? found.svg : "";
+    }
+
+    function setBoardUnlockedState(unlocked) {
+      isBoardUnlocked = unlocked;
+
+      if (unlocked) {
+        boardLockOverlay.classList.add("hidden");
+        boardStatusBadge.textContent = "Sbloccata · Tutte le note visibili";
+        postitBoardGrid.classList.remove("blur-[3px]", "opacity-65");
+      } else {
+        boardLockOverlay.classList.remove("hidden");
+        boardStatusBadge.textContent = "Bloccata · Scrivi la tua nota per leggere";
+        postitBoardGrid.classList.add("blur-[3px]", "opacity-65");
+      }
+    }
+
+    function renderStickerPalette() {
+      stickerPalette.innerHTML = LUNAR_STICKERS.map((st) => `
+        <button
+          type="button"
+          data-sticker-id="${st.id}"
+          title="${st.label}"
+          class="flex flex-col items-center justify-center gap-1 p-2 rounded-xl border border-hairline bg-silverStone hover:border-charcoal hover:bg-warmSand/40 transition-all"
+        >
+          ${st.svg}
+          <span class="text-[9px] font-medium uppercase tracking-wider text-slateMuted">${st.label}</span>
+        </button>
+      `).join("");
+
+      stickerPalette.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (draftStickers.length >= 4) return;
+          const defaults = [
+            { x: 10, y: 12 },
+            { x: 76, y: 12 },
+            { x: 10, y: 68 },
+            { x: 76, y: 68 }
+          ];
+          const pos = defaults[draftStickers.length] || { x: 45, y: 45 };
+          draftStickers.push({
+            uid: "st-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+            stickerId: btn.dataset.stickerId,
+            x: pos.x,
+            y: pos.y
+          });
+          renderDraftStickers();
+        });
+      });
+    }
+
+    function renderDraftStickers() {
+      stickerDragHint.classList.toggle("hidden", draftStickers.length === 0);
+      postitStickersLayer.innerHTML = draftStickers.map((st) => `
+        <div
+          data-uid="${st.uid}"
+          style="left: ${st.x}%; top: ${st.y}%;"
+          class="placed-sticker pointer-events-auto z-20 p-1"
+          title="Trascina per spostare, doppio clic per rimuovere"
+        >
+          ${getStickerSvgById(st.stickerId)}
+        </div>
+      `).join("");
+
+      postitStickersLayer.querySelectorAll(".placed-sticker").forEach((el) => {
+        const uid = el.dataset.uid;
+
+        el.addEventListener("dblclick", () => {
+          draftStickers = draftStickers.filter((item) => item.uid !== uid);
+          renderDraftStickers();
+        });
+
+        el.addEventListener("pointerdown", (startEvent) => {
+          startEvent.preventDefault();
+          const rect = postitCanvas.getBoundingClientRect();
+
+          function onMove(moveEvent) {
+            const relX = ((moveEvent.clientX - rect.left) / rect.width) * 100 - 6;
+            const relY = ((moveEvent.clientY - rect.top) / rect.height) * 100 - 8;
+            const clampedX = Math.max(2, Math.min(84, relX));
+            const clampedY = Math.max(2, Math.min(78, relY));
+            el.style.left = `${clampedX}%`;
+            el.style.top = `${clampedY}%`;
+
+            const target = draftStickers.find((item) => item.uid === uid);
+            if (target) {
+              target.x = clampedX;
+              target.y = clampedY;
+            }
+          }
+
+          function onUp() {
+            window.removeEventListener("pointermove", onMove);
+            window.removeEventListener("pointerup", onUp);
+          }
+
+          window.addEventListener("pointermove", onMove);
+          window.addEventListener("pointerup", onUp);
+        });
+      });
+    }
+
+    function renderPostitBoard() {
+      const notes = livePostitsList;
+      postitBoardGrid.innerHTML = notes.map((note) => {
+        const stickersHtml = (note.stickers || []).map((st) => `
+          <div style="left: ${st.x}%; top: ${st.y}%;" class="absolute pointer-events-none">
+            ${getStickerSvgById(st.stickerId)}
+          </div>
+        `).join("");
+
+        return `
+          <article class="postit-note ${note.paperClass || "postit-paper-ivory"} relative min-h-[175px] rounded-2xl border p-5 flex flex-col justify-between overflow-hidden">
+            <div class="w-12 h-2.5 bg-warmSand/75 border border-sandDeep/40 rounded-xs mx-auto -mt-2 mb-2 opacity-80"></div>
+            <p class="relative z-10 font-serif text-lg sm:text-xl text-charcoal leading-snug text-center my-auto px-2">
+              “${note.text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}”
+            </p>
+            <div class="relative z-10 flex items-center justify-between pt-3 mt-3 border-t border-hairline/70 text-[10px] font-semibold uppercase tracking-[0.16em] text-slateMuted">
+              <span>${note.archetype}</span>
+              <span>${note.isUser ? "La tua nota" : "Partecipante"}</span>
+            </div>
+            ${stickersHtml}
+          </article>
+        `;
+      }).join("");
+    }
+
+    function initPostitFeature(archetypeName) {
+      document.getElementById("postit-author-archetype").textContent = archetypeName;
+      renderStickerPalette();
+      renderDraftStickers();
+      renderPostitBoard();
+      setBoardUnlockedState(isBoardUnlocked);
+    }
+
+    // Cambio colore carta post-it
+    document.querySelectorAll(".paper-swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        postitCanvas.classList.remove("postit-paper-ivory", "postit-paper-sand", "postit-paper-mist");
+        selectedPaperClass = btn.dataset.paper;
+        postitCanvas.classList.add(selectedPaperClass);
+
+        document.querySelectorAll(".paper-swatch").forEach((s) => s.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    postitTextarea.addEventListener("input", () => {
+      postitCharCount.textContent = `${postitTextarea.value.length} / 160`;
+      postitErrorMsg.classList.add("hidden");
+    });
+
+    clearStickersBtn.addEventListener("click", () => {
+      draftStickers = [];
+      renderDraftStickers();
+    });
+
+    publishPostitBtn.addEventListener("click", async () => {
+      const cleanText = postitTextarea.value.trim();
+      if (!cleanText) {
+        postitErrorMsg.classList.remove("hidden");
+        postitTextarea.focus();
+        return;
+      }
+
+      const originalBtnLabel = publishPostitBtn.textContent;
+      publishPostitBtn.disabled = true;
+      publishPostitBtn.textContent = "Pubblicazione in corso...";
+
+      const serializedStickers = draftStickers.map((s) => ({
+        stickerId: s.stickerId,
+        x: Math.round(s.x * 10) / 10,
+        y: Math.round(s.y * 10) / 10
+      }));
+
+      const newNotePayload = {
+        archetype: currentUserArchetype,
+        paperClass: selectedPaperClass,
+        text: cleanText,
+        createdAt: Date.now(),
+        stickers: serializedStickers
+      };
+
+      let savedRemotely = false;
+      if (typeof window.albedoCloud.savePostit === "function") {
+        try {
+          const createdId = await window.albedoCloud.savePostit(newNotePayload);
+          if (createdId) {
+            ownSessionNoteIds.add(createdId);
+            savedRemotely = true;
+          }
+        } catch (err) {
+          console.warn("Salvataggio remoto non riuscito, uso fallback locale:", err);
+        }
+      }
+
+      if (!savedRemotely) {
+        livePostitsList.unshift({
+          id: "local-" + Date.now(),
+          isUser: true,
+          ...newNotePayload
+        });
+        renderPostitBoard();
+      }
+
+      postitTextarea.value = "";
+      postitCharCount.textContent = "0 / 160";
+      draftStickers = [];
+      renderDraftStickers();
+      setBoardUnlockedState(true);
+
+      publishPostitBtn.disabled = false;
+      publishPostitBtn.textContent = originalBtnLabel;
+      postitBoardGrid.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    // Ripeti il test mantenendo la selezione del genere
+    retakeTestBtn.addEventListener("click", () => {
+      responses = new Array(STATEMENTS.length).fill(null);
+      renderStatements();
+      updateCompletionUI();
+      missingBanner.classList.add("hidden");
+      resultSection.classList.add("hidden");
+      quizSection.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Inizializzazione iniziale immediata
+    renderStatements();
+    updateCompletionUI();
+  </script>
+
+  <!-- Modulo opzionale per sincronizzazione in tempo reale con Firebase Firestore -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      onSnapshot,
+      doc,
+      setDoc,
+      increment
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBdeznKpKkFszxM3bfWcctH2XlACyLLrFT8",
+      authDomain: "albedotest-9f6d0.firebaseapp.com",
+      projectId: "albedotest-9f6d0",
+      storageBucket: "albedotest-9f6d0.firebasestorage.app",
+      messagingSenderId: "361246672691",
+      appId: "1:361246672691:web:0e93831ce9ef5171dca046",
+      measurementId: "G-SFR7QGWNG3"
+    };
+
+    const POSTITS_COLLECTION_PATH = ["artifacts", "albedotest-9f6d0", "public", "data", "postits"];
+    const STATS_DOC_PATH = ["artifacts", "albedotest-9f6d0", "public", "data", "stats", "archetypes"];
+
+    try {
+      const firebaseApp = initializeApp(firebaseConfig);
+      const db = getFirestore(firebaseApp);
+
+      window.albedoCloud.savePostit = async (payload) => {
+        const postitsCol = collection(db, ...POSTITS_COLLECTION_PATH);
+        const docRef = await addDoc(postitsCol, payload);
+        return docRef.id;
+      };
+
+      window.albedoCloud.incrementArchetype = async (archetypeName) => {
+        if (!["ZENIT", "FALCE", "ALBEDO", "ECLISSI"].includes(archetypeName)) return;
+        const statsDocRef = doc(db, ...STATS_DOC_PATH);
+        await setDoc(statsDocRef, { [archetypeName]: increment(1) }, { merge: true });
+      };
+
+      onSnapshot(
+        collection(db, ...POSTITS_COLLECTION_PATH),
+        (snapshot) => {
+          const remoteNotes = [];
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (data && data.text) {
+              remoteNotes.push({
+                id: docSnap.id,
+                archetype: data.archetype || "ALBEDO",
+                paperClass: data.paperClass || "postit-paper-ivory",
+                text: data.text,
+                createdAt: Number(data.createdAt) || 0,
+                stickers: Array.isArray(data.stickers) ? data.stickers : []
+              });
+            }
+          });
+          if (typeof window.onAlbedoCloudPostits === "function") {
+            window.onAlbedoCloudPostits(remoteNotes);
+          }
+        },
+        (err) => console.warn("Lettura bacheca Firestore:", err)
+      );
+
+      onSnapshot(
+        doc(db, ...STATS_DOC_PATH),
+        (docSnap) => {
+          if (docSnap.exists() && typeof window.onAlbedoCloudStats === "function") {
+            window.onAlbedoCloudStats(docSnap.data());
+          }
+        },
+        (err) => console.warn("Lettura statistiche Firestore:", err)
+      );
+    } catch (err) {
+      console.warn("Firebase non disponibile in questo ambiente, attivo modalità locale:", err);
+    }
+  </script>
+</body>
+</html>
